@@ -5,3 +5,7 @@ __pycache__/
 *.log
 .vscode/
 secrets.json
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

@@ -1,7 +1,10 @@
 from datetime import datetime
 from pathlib import Path
+from database import initialize_database, save_event
 
 LOG_FILE = Path(__file__).with_name("activity.log")
+
+initialize_database()
 
 def log(message):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -12,6 +15,7 @@ def log(message):
     with LOG_FILE.open("a", encoding="utf-8") as file:
         file.write(entry + "\n")
 
+    save_event(timestamp, message)
 garage_open = False
 away = True
 
