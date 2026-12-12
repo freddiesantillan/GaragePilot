@@ -1,7 +1,16 @@
 from datetime import datetime
+from pathlib import Path
+
+LOG_FILE = Path(__file__).with_name("activity.log")
 
 def log(message):
-    print(datetime.now().strftime("%H:%M:%S"), message)
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    entry = f"[{timestamp}] {message}"
+
+    print(entry)
+
+    with LOG_FILE.open("a", encoding="utf-8") as file:
+        file.write(entry + "\n")
 
 garage_open = False
 away = True

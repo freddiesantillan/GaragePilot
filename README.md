@@ -26,8 +26,8 @@ detection and local network communication.
 - [x] Initialize project
 - [x] Basic garage simulator
 - [x] Simulated authorization logic
-- [ ] Interactive simulator
-- [ ] Event logging
+- [x] Interactive simulator
+- [x] Event logging
 - [ ] Hardware integration
 - [ ] Web dashboard
 - [ ] Automated testing
