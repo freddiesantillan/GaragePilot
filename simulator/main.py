@@ -1,6 +1,7 @@
 from datetime import datetime
 from pathlib import Path
 from database import initialize_database, save_event
+from logic import should_open_garage
 
 LOG_FILE = Path(__file__).with_name("activity.log")
 
@@ -34,13 +35,13 @@ while True:
         log("Departure recorded.")
 
     elif command == "arrive":
-        if not away:
-            log("Duplicate arrival ignored.")
-        elif garage_open:
-            log("Already open.")
-        else:
+        if should_open_garage(True, away, garage_open):
             garage_open = True
             log("Welcome home. Garage opened.")
+        elif not away:
+            log("Duplicate arrival ignored.")
+        else:
+            log("Already open.")
 
         away = False
 
