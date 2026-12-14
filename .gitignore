@@ -9,3 +9,13 @@ secrets.json
 *.db-journal
 *.db-wal
 *.db-shm
+# Local deployment configuration
+/compose.yaml
+/compose.override.yaml
+/Platinum-Serif.zip
+
+# Private analytics data
+analytics/exports/*
+analytics/reports/*.csv
+*.db
+*.log

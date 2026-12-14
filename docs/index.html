@@ -1,0 +1,184 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GaragePilot · Freddie Santillan</title>
+<style>*{box-sizing:border-box}body{margin:auto;width:min(92%,1060px);background:#090a0b;color:#f6f4ef;font:15px Georgia,serif;color-scheme:dark;--line:1px solid #353638;--silver:#c4cbd5}
+header,b,nav,.row,.buttons,.event,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:26px 0;border-bottom:var(--line)}b{font-size:23px;letter-spacing:-1px;font-weight:400;gap:9px}svg{color:var(--silver)}nav{gap:32px}
+a{color:#afb2b8;text-decoration:none;padding:10px 0;border-bottom:2px solid transparent}a[aria-current],a:hover{color:white;border-color:var(--silver)}
+h1,h2,#sync,#position,strong,a,label,button{font:normal 19px Georgia,serif}
+h1{font-size:clamp(29px,5vw,55px);letter-spacing:-.04em;margin:34px 0}
+h2{font-size:28px;margin:0;font-style:normal}#garage h2{font-style:normal}
+#sync,#position{font-style:normal;color:var(--silver);font-size:17px}
+#presence,small,footer,time,#detail,#summary{color:#b4b8c0;font-size:13px}
+small{font-size:10px;text-transform:uppercase;letter-spacing:.18em}
+.grid{display:grid;grid-template-columns:1.18fr 1fr;gap:48px}.analysis .grid{display:block}
+section{border-top:1px solid #777a80;padding:18px 0 28px;min-width:0}
+.scene{position:relative;margin:17px 0;height:clamp(167px,23vw,258px);padding:6% 15% 0;background:linear-gradient(90deg,#08080888,transparent 35% 65%,#08080888),linear-gradient(#121315,#333437 85%,#131416 86%,#353638 87%,#111214)}
+.scene:before,.scene:after{content:"";position:absolute;top:0;bottom:0;width:15%;background:linear-gradient(90deg,#080808,#454649,#060606) center 43%/13% 11% no-repeat,radial-gradient(ellipse 52% 43% at 50% 44%,#fffcf5e0,#d9d7d338 34%,transparent 85%)}
+.scene:before{left:0}.scene:after{right:0}
+.frame{height:83%;overflow:hidden;background:#020304;border:6px solid #111;box-shadow:0 0 0 2px #363638,0 6px 16px black}
+#door{height:100%;background:linear-gradient(90deg,#000b,transparent 38% 62%,#000b),repeating-linear-gradient(#656568,#303135 2px,#18191b 13px,#050505 15px);transition:transform .65s}
+.open{transform:translateY(-96%)}
+button,select{background:#0c0d0e;color:inherit;cursor:pointer;border:1px solid #73767b;padding:10px}
+.buttons button{flex:1}button:hover:enabled,select:hover{background:#232529;border-color:#e6e8eb}button:disabled{opacity:.46;cursor:default}
+.secondary{margin-top:14px;border-top:var(--line);padding-top:10px;gap:0}.secondary button{border:0;background:none;font-size:17px}.secondary button+button,.stats div+div{border-left:var(--line)}
+.stats{margin:33px 0;padding-bottom:30px;border-bottom:var(--line);gap:0}.stats div{flex:1;text-align:center;display:flex;flex-direction:column-reverse;color:var(--silver)}
+strong{font-size:44px;color:#faf9f6;margin-bottom:5px}select,#csv{font:14px Georgia,serif;padding:7px 12px}
+#bars{position:relative;display:flex;height:155px;margin:22px 0 32px;background:repeating-linear-gradient(#303135 0 1px,transparent 1px 25%)}
+#bars button{position:relative;flex:1;min-width:0;background:none;border:0;padding:0;z-index:1}
+#bars span{display:none}#bars svg{position:absolute;inset:0;overflow:visible}
+#bars button:after{content:attr(data-label);position:absolute;top:106%;left:50%;transform:translateX(-50%);white-space:nowrap;font:12px Georgia,serif;color:#bec3ca}
+#bars button:hover,#bars button:focus{background:#ffffff0c}
+#detail{text-align:center}.event{border-top:var(--line);padding:14px 0}.event time{text-align:right;font-variant-numeric:tabular-nums}#history,#summary{margin:20px 0}
+footer{text-align:center;padding:18px 0 32px}
+@media(max-width:760px){.grid{display:block}header{flex-wrap:wrap;padding:15px 0}nav{gap:16px}a,#sync{font-size:15px}b{font-size:19px}h1{margin:24px 0}h2{font-size:24px}.event{font-size:14px}time{max-width:92px}.analysis #days{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#door{transition:none}}
+</style>
+
+
+<header><b><svg width="33" height="28" viewBox="0 0 34 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 26V10L17 2l15 8v16H2Z M8 20h18M8 15h18"/></svg>GaragePilot</b>
+<nav><a href="#overview">Overview</a><a href="#analytics">Analytics</a></nav></header>
+<main><small style="display:block;margin-top:18px">Portfolio demo · Sample data · Resets on reload</small><div class="row"><h1>Garage overview</h1><span id="sync" role="status">Connecting…</span></div>
+<div class="grid">
+<section id="garage"><div class="row"><h2>Door 01</h2><div><span id="presence"></span> &nbsp; / &nbsp; <i id="position">Checking…</i></div></div>
+<div class="scene"><div class="frame"><div id="door"></div></div></div>
+<div class="buttons"><button disabled data-action="open">⌃ &nbsp; Open</button><button disabled data-action="close">⌄ &nbsp; Close</button></div>
+<div class="buttons secondary"><button disabled data-action="arrive">Arrive</button><button disabled data-action="leave">Leave</button><button disabled data-action="guest">Guest</button></div></section>
+<section><div class="row"><h2>Activity</h2><small>All time</small></div>
+<div class="stats"><div>Events<strong></strong></div><div>Openings<strong></strong></div><div>Denied<strong></strong></div></div>
+<div class="row"><label for="range">Daily events</label><select id="range"><option value="7">7 days</option><option value="30">30 days</option></select></div>
+<div id="bars"></div><div id="detail" aria-live="polite"></div></section>
+</div>
+<section id="report" hidden><div class="row"><h2>Activity breakdown</h2><button id="csv">Export CSV ↓</button></div><div id="summary"></div><div id="days"></div></section>
+<section><div class="row"><h2>Recent activity</h2><small>Last 10</small></div><div id="history"></div></section>
+<footer>Freddie Santillan &nbsp; / &nbsp; Simulator only · No physical door connected</footer></main>
+<script>let opened=0,away=0,counts=[32,11,1],recent=[['12:10:07','Manual close'],['12:10:07','Manual open']];
+const simulate=async (_,opts)=>{
+ const days=[2,15,15].map((n,i)=>{let d=new Date();d.setDate(d.getDate()-i);return [d.toLocaleDateString('sv-SE'),n]});
+ if(opts.body){
+ const a=JSON.parse(opts.body).action;
+ let msg='';
+ if(a==='guest'){msg='Access denied.';counts[2]++}
+ if(a==='leave'){away=1;msg='Departure recorded.'}
+ if(a==='arrive'){if(!away)msg='Duplicate arrival ignored.';else if(opened)msg='Already open.';else{msg='Welcome home. Garage opened.';opened=1;counts[1]++}away=0}
+ if(a==='open'||a==='close'){opened=Number(a==='open');counts[1]+=opened;msg='Manual '+a}
+ counts[0]++;recent.unshift([new Date().toLocaleTimeString(),msg])
+ }
+ days[0][1]=counts[0]-30;
+ return {ok:true,json:async()=>({days,counts,opened,away,recent:recent.slice(0,10)})}
+}
+
+const el = id => document.getElementById(id);
+const controls = document.querySelectorAll('[data-action]');
+let data, busy = false;
+
+function chart() {
+  if (!data) return;
+  const counts = new Map(data.days);
+  const days = [];
+  for (let i = Number(el('range').value)-1; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate()-i);
+    const key = date.toLocaleDateString('sv-SE');
+    days.push([key, counts.get(key) || 0]);
+  }
+  const max = Math.max(1,...days.map(day => day[1]));
+  el('bars').replaceChildren();
+  for (const [date,count] of days) {
+    const bar = document.createElement('button');
+    const fill = document.createElement('span');
+    fill.style.height = Math.max(2,100*count/max)+'%';
+    bar.title = date+' · '+count+' events';
+    bar.setAttribute('aria-label',bar.title);
+    bar.onclick = bar.onfocus = bar.onmouseenter = () => el('detail').textContent = bar.title;
+    bar.append(fill);
+    el('bars').append(bar);
+    el('detail').textContent = bar.title;
+  }
+}
+el('range').onchange = chart;
+
+async function update(action) {
+  if (busy) return;
+  busy = true;
+  controls.forEach(button => button.disabled = true);
+  try {
+    const response = await simulate('demo',action ? {
+      method:'POST',headers:{'Content-Type':'application/json','X-GaragePilot':'simulation'},
+      body:JSON.stringify({action})
+    } : {cache:'no-store'});
+    if (!response.ok) throw Error();
+    const next = await response.json();
+    const redraw = !data || JSON.stringify(next.days)!==JSON.stringify(data.days);
+    data = next;
+    el('sync').textContent = '● Preview';
+    el('presence').textContent = data.away ? 'Away' : 'Home';
+    el('position').textContent = data.opened ? 'Open' : 'Closed';
+    el('door').classList.toggle('open', Boolean(data.opened));
+    document.querySelectorAll('strong').forEach((node,i)=>node.textContent=data.counts[i]);
+    el('history').textContent = data.recent.length ? '' : 'Try Arrive to record an event.';
+    for (const [date,message] of data.recent) {
+      const row = document.createElement('div');
+      row.className = 'event';
+      const time = document.createElement('time');
+      time.textContent = date;
+      row.append(message,time);
+      el('history').append(row);
+    }
+    if (redraw) chart();
+    controls.forEach(button => button.disabled = button.dataset.action === (data.opened?'open':'close'));
+  } catch {
+    el('sync').textContent = 'Update failed · retrying';
+  } finally { busy = false; }
+}
+controls.forEach(button => button.onclick = () => update(button.dataset.action));
+update();
+setInterval(()=>update(),5000);
+
+(() => {
+ const byId = id => document.getElementById(id);
+ const bars = byId('bars');
+ let rows = [];
+ function draw(){
+   const buttons = [...bars.querySelectorAll('button')];
+   const w = bars.clientWidth, h = bars.clientHeight;
+   if (!w || !buttons.length) return;
+   bars.querySelector('svg')?.remove();
+   rows = buttons.map(b => [b.title.slice(0,10),Number(b.title.split(' · ')[1].split(' ')[0])]);
+   const max = Math.max(1,...rows.map(r=>r[1]));
+   const points = rows.map(([date,n],i)=>{
+     buttons[i].dataset.label = rows.length===7 ? new Date(date+'T12:00').toLocaleDateString('en-US',{weekday:'short'}) : i%5===2 ? date.slice(5) : '';
+     return [(i+.5)*w/rows.length,h-4-n*(h-9)/max];
+   });
+   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+   svg.setAttribute('width',w); svg.setAttribute('height',h); svg.setAttribute('aria-hidden','true');
+   svg.innerHTML='<polyline fill="none" stroke="#c7cdd5" stroke-width="1.6" points="'+points.join(' ')+'"/>'+points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(rows[i][1]===max?5:3)+'" fill="#e0e4eb"/>').join('');
+   bars.prepend(svg);
+   const total = rows.reduce((sum,r)=>sum+r[1],0);
+   byId('summary').textContent=total+' events across '+rows.length+' days · '+rows.filter(r=>r[1]).length+' active days';
+   byId('days').replaceChildren(...rows.slice().reverse().map(([date,n])=>{
+     const line=document.createElement('div'), value=document.createElement('span');
+     line.className='event'; value.textContent=n+' events'; line.append(date,value);return line;
+   }));
+ }
+ new MutationObserver(changes=>{
+   if(changes.some(c=>[...c.addedNodes].some(n=>n.nodeName==='BUTTON'))) draw();
+ }).observe(bars,{childList:true});
+ new ResizeObserver(draw).observe(bars);
+ function view(){
+   const show=location.hash==='#analytics';
+   byId('garage').hidden=show; byId('report').hidden=!show;
+   document.querySelector('.grid').classList.toggle('analysis',show);
+   document.querySelector('main').classList.toggle('analysis',show);
+   document.querySelector('h1').textContent=show?'Analytics':'Garage overview';
+   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash===(show?'#analytics':'#overview')));
+   draw();
+ }
+ byId('csv').onclick=()=>{
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob(['date,events\r\n'+rows.join('\r\n')],{type:'text/csv'}));
+   a.download='garagepilot-daily.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ };
+ window.addEventListener('hashchange',view);view();
+})();
+</script></body></html>
