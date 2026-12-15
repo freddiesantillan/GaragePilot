@@ -8,7 +8,10 @@ from simulator.logic import should_open_garage
 from analytics.event_classifier import classify_event
 from analytics.migrate_events import migrate
 
+from dashboard.analytics_api import register_analytics
+
 app = Flask(__name__)
+register_analytics(app, lambda: DB)
 DB = Path(__file__).resolve().parents[1] / "simulator" / "garage.db"
 OPEN = "Welcome home. Garage opened."
 
