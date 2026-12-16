@@ -1,9 +1,29 @@
 # GaragePilot
 
 **Freddie Santillan · Business analytics portfolio**<br>
-Python · SQLite · Flask · JavaScript · Docker · GitHub Actions
+Python · pandas · Matplotlib · SQLite · Flask · JavaScript · Docker · GitHub Actions
 
 [![GaragePilot tests](https://github.com/freddiesantillan/GaragePilot/actions/workflows/tests.yml/badge.svg)](https://github.com/freddiesantillan/GaragePilot/actions/workflows/tests.yml)
+
+[Explore the interactive year in review](https://freddiesantillan.github.io/GaragePilot/#year) · [Try the simulator](https://freddiesantillan.github.io/GaragePilot/#overview) · [Read the full study](docs/synthetic-analysis.md)
+
+## Did activity increase in March?
+
+Across ten simulated garages, March recorded **9.70% more events** than February. After adjusting for the three extra days, **daily activity fell 0.92%**. For storage planning, use monthly volume. For workload comparisons, use events per day when coverage is constant.
+
+![October led both measures with 1,317 events and 42.48 events per day](docs/activity.png)
+
+### From 14,361 synthetic events to a year of reporting
+
+1. [Generate events](analytics/etl/generate_events.py) for simulated trips from December 2025 through November 2026.
+2. [Transform events](analytics/etl/transform_events.py) with pandas to produce monthly counts and rates.
+3. Compare [activity](analytics/visualizations/plot_activity.py) and [automation](analytics/visualizations/plot_automation.py) in Matplotlib. The interactive page embeds the twelve monthly totals and exports aggregate data to CSV.
+
+Automation handled 1,546 of 5,600 openings (27.61%). Each trip includes one manual departure, so those same automated openings represent **55.21% of 2,800 eligible returns**. The generator increases automation probability over time. Real adoption would require observing eligible arrivals directly.
+
+![Automation shares for all openings and eligible returns](docs/automation.png)
+
+## Separate experiment · Single-door simulator
 
 **Can a simulated arrival open the garage once, even when the same signal repeats?** GaragePilot records each decision and uses SQL to distinguish openings, duplicate signals and denied access. The distinction matters because ignoring a repeated signal can be the correct outcome.
 
@@ -13,7 +33,7 @@ Python · SQLite · Flask · JavaScript · Docker · GitHub Actions
 
 *December 14 dashboard snapshot. The chart shows daily event volume. The earlier SQL analysis below covers December 12–13.*
 
-## What the data showed
+### What the simulator recorded
 
 | Question | Result from 30 simulator events |
 | --- | --- |
@@ -25,7 +45,7 @@ Python · SQLite · Flask · JavaScript · Docker · GitHub Actions
 
 ## Try the simulator in a minute
 
-Download [the standalone HTML demo](docs/index.html?raw=true) and open it in a browser. It uses sample data, works offline and resets on reload.
+Open the [interactive demo](https://freddiesantillan.github.io/GaragePilot/). The simulator resets on reload. For offline use, keep the docs folder together and open index.html.
 
 1. Select **Leave**, **Arrive**, then **Close**.
 2. Select **Arrive** again. The door stays closed and the history records a duplicate.
@@ -59,7 +79,7 @@ Open [the dashboard](http://127.0.0.1:5000). Keep the terminal open and press Ct
 Run the test suite from the project root.
 
 ```powershell
-.\\.venv\\Scripts\\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
 For a local Docker deployment with the included Dockerfile, run these commands in Bash on a Docker host with an unused container name.
@@ -77,4 +97,4 @@ Visit the dashboard and record a few events before running a report.
 
 ## Scope
 
-This project simulates one door. It has no physical actuator, phone detection or identity verification. Keep the application local. The standalone demo is the shareable version. Keep databases, logs, device identifiers and deployment configuration private.
+The interactive simulator models one door. The annual study uses a separate ten-garage dataset. The simulator has no physical actuator, phone detection or identity verification. Keep the application local. The standalone demo is the shareable version. Keep databases, logs, device identifiers and deployment configuration private.

@@ -33,11 +33,34 @@ strong{font-size:44px;color:#faf9f6;margin-bottom:5px}select,#csv{font:14px Geor
 footer{text-align:center;padding:18px 0 32px}
 @media(max-width:760px){.grid{display:block}header{flex-wrap:wrap;padding:15px 0}nav{gap:16px}a,#sync{font-size:15px}b{font-size:19px}h1{margin:24px 0}h2{font-size:24px}.event{font-size:14px}time{max-width:92px}.analysis #days{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#door{transition:none}}
+
+[hidden]{display:none!important}
+#yearly{font-variant-numeric:tabular-nums}
+#yearly p{color:var(--silver);line-height:1.55;font-size:17px;max-width:65ch}
+#yearly h1{margin:12px 0 20px}
+#yearly small{display:block;margin-top:28px}
+#yearly .stats{border-top:var(--line);padding:24px 0;margin:26px 0 0}
+#yearly .stats span{color:#faf9f6;font-size:clamp(26px,4vw,40px);margin-bottom:5px}
+#yearly section{border-top:0;padding:26px 0}
+#yearly .row{flex-wrap:wrap}
+#yearly .row button{font-size:15px}
+#months{display:flex;height:212px;gap:1%;margin:24px 0 38px;background:repeating-linear-gradient(#303135 0 1px,transparent 1px 25%);border-bottom:var(--line)}
+#months button{display:flex;position:relative;flex:1;min-width:0;justify-content:center;align-items:end;background:none;border:0;padding:0;color:var(--silver);font-size:14px}
+#months i{width:64%;background:linear-gradient(#abb4c0,#505863)}
+#months button[aria-pressed=true] i,#months button:hover i{background:linear-gradient(#fff,#bdc7d4)}
+#months span{position:absolute;top:calc(100% + 9px)}
+#months em{position:absolute;font:14px Georgia,serif;color:white}
+#reading{display:block;background:#15171b;padding:16px;text-align:center;line-height:1.6;font-size:17px}
+#yearly article{border-top:var(--line);padding:24px 0}
+#yearly a{font-size:16px}
+#yearly summary{cursor:pointer;color:var(--silver);padding:14px 0;font-size:18px}
+#yearly details img{width:100%;display:block}
+@media(max-width:650px){nav{width:100%}#yearly .stats{display:grid;grid-template-columns:1fr 1fr;row-gap:20px}#yearly .stats div:nth-child(3){border:0}#months span{font-size:11px}#months em{display:none}#months{height:155px}#yearly select{max-width:100%}}
 </style>
 
 
 <header><b><svg width="33" height="28" viewBox="0 0 34 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 26V10L17 2l15 8v16H2Z M8 20h18M8 15h18"/></svg>GaragePilot</b>
-<nav><a href="#overview">Overview</a><a href="#analytics">Analytics</a></nav></header>
+<nav><a href="#overview">Overview</a><a href="#analytics">Analytics</a><a href="#year">Year in review</a></nav></header>
 <main><small style="display:block;margin-top:18px">Portfolio demo · Sample data · Resets on reload</small><div class="row"><h1>Garage overview</h1><span id="sync" role="status">Connecting…</span></div>
 <div class="grid">
 <section id="garage"><div class="row"><h2>Door 01</h2><div><span id="presence"></span> &nbsp; / &nbsp; <i id="position">Checking…</i></div></div>
@@ -52,6 +75,34 @@ footer{text-align:center;padding:18px 0 32px}
 <section id="report" hidden><div class="row"><h2>Activity breakdown</h2><button id="csv">Export CSV ↓</button></div><div id="summary"></div><div id="days"></div></section>
 <section><div class="row"><h2>Recent activity</h2><small>Last 10</small></div><div id="history"></div></section>
 <footer>Freddie Santillan &nbsp; / &nbsp; Simulator only · No physical door connected</footer></main>
+
+<div id="yearly" hidden>
+<small>Freddie Santillan &nbsp; / &nbsp; Synthetic data &nbsp; / &nbsp; Dec 2025 – Nov 2026</small>
+<h1>A year across ten garages</h1>
+<p>March recorded 113 more events than February. Did the garages get busier, or did the extra three days account for the increase?</p>
+<div class="stats"><div>Events<span>14,361</span></div><div>Openings<span>5,600</span></div><div>Automated openings<span>1,546</span></div><div>Events per day<span>39.35</span></div></div>
+<section>
+<div class="row"><h2>Monthly activity</h2>
+<select id="measure" aria-label="Chart metric"><option>Monthly events</option><option>Events per day</option><option>Automated share of openings</option><option>Automated share of returns</option></select>
+<button id="downloadYear">Export CSV ↓</button></div>
+<div id="months" role="group" aria-label="Select a month"></div>
+<output id="reading" aria-live="polite"></output>
+</section>
+<div class="grid">
+<article><h2>Volume rose, daily activity fell</h2>
+<p>March’s total rose 9.70%, yet events per day fell 0.92%, from 41.61 to 41.23. Use totals to estimate storage and daily rates to compare workloads across months.</p>
+<p>October led on both measures, with 1,317 events and 42.48 per day across ten garages.</p></article>
+<article><h2>Which openings count?</h2>
+<p>Automation handled 27.61% of all openings. Each simulated trip starts with a manual exit, so only the return is eligible. Automation handled 1,546 of 2,800 returns (55.21%).</p>
+<p>The generator increases automation over time. This trend reflects that design. Measuring adoption in practice would require tracking eligible returns directly.</p></article>
+</div>
+<article><h2>From events to metrics</h2>
+<p>Python generates trips. Pandas groups events by month and calculates opening counts and rates. Matplotlib renders the two figures in the study. This page uses a fixed copy of the monthly counts, independent of the simulator.</p>
+<details><summary>View both Matplotlib figures</summary>
+<a href="activity.png"><img loading="lazy" src="activity.png" alt="October leads on monthly volume and daily rate."></a>
+<a href="automation.png"><img loading="lazy" src="automation.png" alt="Automation accounted for 27.61% of openings and 55.21% of returns."></a></details>
+<a href="https://github.com/freddiesantillan/GaragePilot/blob/main/docs/synthetic-analysis.md">Read the study on GitHub ↗</a></article>
+<footer>Freddie Santillan &nbsp; / &nbsp; GaragePilot</footer></div>
 <script>let opened=0,away=0,counts=[32,11,1],recent=[['12:10:07','Manual close'],['12:10:07','Manual open']];
 const simulate=async (_,opts)=>{
  const days=[2,15,15].map((n,i)=>{let d=new Date();d.setDate(d.getDate()-i);return [d.toLocaleDateString('sv-SE'),n]});
@@ -166,12 +217,15 @@ setInterval(()=>update(),5000);
  }).observe(bars,{childList:true});
  new ResizeObserver(draw).observe(bars);
  function view(){
+   const year = location.hash === '#year';
+   document.querySelector('main').hidden = year;
+   byId('yearly').hidden = !year;
    const show=location.hash==='#analytics';
    byId('garage').hidden=show; byId('report').hidden=!show;
    document.querySelector('.grid').classList.toggle('analysis',show);
    document.querySelector('main').classList.toggle('analysis',show);
    document.querySelector('h1').textContent=show?'Analytics':'Garage overview';
-   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash===(show?'#analytics':'#overview')));
+   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash===(year?'#year':show?'#analytics':'#overview')));
    draw();
  }
  byId('csv').onclick=()=>{
@@ -180,5 +234,58 @@ setInterval(()=>update(),5000);
    a.download='garagepilot-daily.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
  window.addEventListener('hashchange',view);view();
+})();
+</script>
+<script>
+(() => {
+  // Fixed monthly snapshot: month, events, openings, automated openings.
+  const source = [["2025-12", 1061, 418, 78], ["2026-01", 1180, 464, 92], ["2026-02", 1165, 456, 94], ["2026-03", 1278, 502, 102], ["2026-04", 1222, 472, 131], ["2026-05", 1285, 498, 128], ["2026-06", 1157, 448, 131], ["2026-07", 1087, 422, 131], ["2026-08", 1201, 470, 145], ["2026-09", 1182, 460, 162], ["2026-10", 1317, 512, 167], ["2026-11", 1226, 478, 185]];
+  const months = source.map(([key,events,opens,auto]) => {
+    const [y,m] = key.split('-').map(Number);
+    const label = new Date(y,m-1,1).toLocaleString('en-US',{month:'long',year:'numeric'});
+    return {key,label,events,opens,auto,values:[events, events/new Date(y,m,0).getDate(),100*auto/opens,200*auto/opens]};
+  });
+  const metric = el('measure');
+  let selected = 3;
+  const buttons = months.map(({label},i) => {
+    const b = document.createElement('button');
+    b.innerHTML = '<i></i><span>'+label.slice(0,3)+'</span><em></em>';
+    b.onclick = () => {selected=i; render()};
+    el('months').append(b);
+    return b;
+  });
+  function render(){
+    const k = metric.selectedIndex;
+    const values = months.map(r=>r.values[k]);
+    const ceiling = k>=2 ? 100 : Math.max(...values)*1.2;
+    const fmt = n => n.toLocaleString('en-US',{minimumFractionDigits:k?2:0,maximumFractionDigits:k?2:0})+(k>=2?'%':'');
+    buttons.forEach((b,i)=>{
+      const height = values[i]/ceiling*100+'%';
+      b.firstChild.style.height=height;
+      b.lastChild.style.bottom='calc('+height+' + 5px)';
+      b.lastChild.textContent=fmt(values[i]);
+      b.title=months[i].label+' · '+fmt(values[i]);
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',i===selected);
+    });
+    const n=values[selected], prev=values[selected-1];
+    let change='First month in the sample';
+    if(selected){
+      const diff=k>=2 ? n-prev : 100*(n/prev-1);
+      change=(diff>0?'+':'')+diff.toFixed(2)+(k>=2?' percentage points':'%')+' vs. '+months[selected-1].label;
+    }
+    el('reading').textContent=months[selected].label+' · '+fmt(n)+' '+['events','events per day','of openings automated','of returns automated'][k]+' · '+change;
+  }
+  metric.onchange=render;
+  render();
+  el('downloadYear').onclick=()=>{
+    const lines=['month,total_events,total_openings,automated_openings,manual_openings,events_per_day,automation_pct,automated_return_pct'];
+    months.forEach(r=>lines.push([r.key,r.events,r.opens,r.auto,r.opens-r.auto,...r.values.slice(1).map(v=>v.toFixed(2))].join(',')));
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));
+    a.download='garagepilot-synthetic-months.csv';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
 })();
 </script></body></html>
