@@ -19,3 +19,10 @@ analytics/exports/*
 analytics/reports/*.csv
 *.db
 *.log
+
+# Data engineering
+.venv/
+data/raw/*
+data/processed/*
+data/synthetic/*
+.ipynb_checkpoints/
