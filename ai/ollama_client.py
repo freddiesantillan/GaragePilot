@@ -7,7 +7,7 @@ OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL = "qwen3:4b"
 
 
-def ask_ai(prompt: str) -> str:
+def ask_ai(prompt: str, schema: dict | None = None) -> str:
     """Send a prompt to our local AI model."""
 
     payload = {
@@ -34,6 +34,9 @@ def ask_ai(prompt: str) -> str:
             "num_ctx": 4096,
         },
     }
+   
+    if schema is not None:
+        payload["format"] = schema
 
     request = urllib.request.Request(
         OLLAMA_URL,

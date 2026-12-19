@@ -5,8 +5,13 @@ import json
 import urllib.request
 from decimal import Decimal, ROUND_HALF_UP
 
+from ai.validator import validate_report
+
+from ai.metrics import build_verified_metrics
+
 from ai.ollama_client import ask_ai
 
+from ai.report_schema import REPORT_SCHEMA
 
 ANALYTICS_URL = os.getenv(
     "GARAGEPILOT_ANALYTICS_URL",
@@ -93,18 +98,52 @@ def generate_report(analytics):
     - Acknowledge the small sample size.
     - Distinguish observations from recommendations.
 
-    Structure your response using these sections:
+       Return a JSON object matching the provided schema.
 
-    1. Executive Summary
-    2. Key Performance Indicators
-    3. Operational Observations
-    4. Recommendations
-    5. Data Limitations
+    executive_summary:
+    Summarize the verified operational metrics.
 
-    Keep the report under 250 words.
+    observations:
+    Include only directly supported factual observations.
+
+    recommendations:
+    Suggest reasonable next steps without assuming
+    existing problems or their causes.
+
+    limitations:
+    Identify missing information, sample size limitations,
+    and conclusions that cannot be established.
+
+    Additional rules:
+    - Never classify denied events as failures or non-failures
+      without supporting evidence.
+    - Never describe metrics as high or low without benchmarks.
+    - Never assume duplicate arrivals require reduction.
+    - Never claim reliability or efficiency improvements
+      without comparable historical evidence.
+    - Preserve all supplied numerical values accurately.
+    - Do not include Markdown or reasoning.
+    - Keep the complete report under 250 words.
     """
 
-    return ask_ai(prompt)
+    response = ask_ai(prompt, schema=REPORT_SCHEMA)
+    report = json.loads(response)
+
+    validate_report(report)
+
+    verified_metrics = build_verified_metrics(
+        summary,
+        duplicates,
+    )
+
+    report.update(verified_metrics)
+
+    validate_report(report)
+
+    print("AI report structure validated successfully.")
+    print("Numerical report sections generated from SQL metrics.")
+
+    return report
 
 
 def main():
@@ -121,7 +160,7 @@ def main():
 
     print("\nAI-GENERATED REPORT")
     print("=" * 50)
-    print(report)
+    print(json.dumps(report, indent=4))
 
 
 if __name__ == "__main__":
