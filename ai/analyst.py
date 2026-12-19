@@ -4,13 +4,11 @@ import os
 import json
 import urllib.request
 from decimal import Decimal, ROUND_HALF_UP
-
+from ai.fallback import build_fallback_report
+from urllib.error import URLError
 from ai.validator import validate_report
-
 from ai.metrics import build_verified_metrics
-
 from ai.ollama_client import ask_ai
-
 from ai.report_schema import REPORT_SCHEMA
 
 ANALYTICS_URL = os.getenv(
@@ -126,10 +124,21 @@ def generate_report(analytics):
     - Keep the complete report under 250 words.
     """
 
-    response = ask_ai(prompt, schema=REPORT_SCHEMA)
-    report = json.loads(response)
+    try:
+        response = ask_ai(prompt, schema=REPORT_SCHEMA)
+        report = json.loads(response)
 
-    validate_report(report)
+        validate_report(report)
+
+    except (URLError, TimeoutError, ValueError, KeyError) as error:
+
+        print(f"AI service error: {error}")
+        print("Switching to SQL fallback reporting.")
+
+        report = build_fallback_report(
+            summary,
+            duplicates,
+        )
 
     verified_metrics = build_verified_metrics(
         summary,
@@ -140,7 +149,7 @@ def generate_report(analytics):
 
     validate_report(report)
 
-    print("AI report structure validated successfully.")
+    print("Report structure validated successfully.")
     print("Numerical report sections generated from SQL metrics.")
 
     return report
