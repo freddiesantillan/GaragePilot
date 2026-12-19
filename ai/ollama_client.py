@@ -1,0 +1,62 @@
+"""GaragePilot local AI client."""
+
+import json
+import urllib.request
+
+OLLAMA_URL = "http://localhost:11434/api/chat"
+MODEL = "qwen3:4b"
+
+
+def ask_ai(prompt: str) -> str:
+    """Send a prompt to our local AI model."""
+
+    payload = {
+        "model": MODEL,
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "You are GaragePilot's business intelligence analyst. "
+                    "Use only the information provided. "
+                    "Never invent statistics or operational data. "
+                    "Clearly identify missing information."
+                ),
+            },
+            {
+                "role": "user",
+                "content": prompt,
+            },
+        ],
+        "stream": False,
+        "think": False,
+        "options": {
+            "temperature": 0,
+            "num_ctx": 4096,
+        },
+    }
+
+    request = urllib.request.Request(
+        OLLAMA_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    with urllib.request.urlopen(request, timeout=120) as response:
+        result = json.load(response)
+
+    return result["message"]["content"]
+
+
+if __name__ == "__main__":
+    print("\nGaragePilot AI Analyst")
+    print("-" * 40)
+
+    answer = ask_ai(
+        "We recorded 1,200 arrivals and 960 successful automatic "
+        "openings this month. Last month's automation rate was 72%. "
+        "Calculate the current automation rate and improvement. "
+        "Can we conclude that reliability improved?"
+    )
+
+    print(answer)
