@@ -3,6 +3,10 @@
 import os 
 import json
 import urllib.request
+import sqlite3
+from datetime import datetime, timezone
+from ai.performance_db import save_performance
+from ai.ollama_client import MODEL
 from decimal import Decimal, ROUND_HALF_UP
 from ai.fallback import build_fallback_report
 from urllib.error import URLError
@@ -55,7 +59,7 @@ def validate_summary(summary):
         raise ValueError("Automation percentage mismatch.")
 
 
-def generate_report(analytics):
+def generate_report(analytics, *, log_performance=False):
     """Generate a report grounded in selected SQL results."""
 
     summary = analytics["summary"][0]
@@ -124,16 +128,30 @@ def generate_report(analytics):
     - Keep the complete report under 250 words.
     """
 
-    try:
-        response = ask_ai(prompt, schema=REPORT_SCHEMA)
-        report = json.loads(response)
+    metrics = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "model": MODEL,
+        "fallback_used": False,
+        "error_type": None,
+    }
 
+    try:
+        response = ask_ai(
+            prompt,
+            schema=REPORT_SCHEMA,
+            metrics=metrics,
+        )
+
+        report = json.loads(response)
         validate_report(report)
 
     except (URLError, TimeoutError, ValueError, KeyError) as error:
 
         print(f"AI service error: {error}")
         print("Switching to SQL fallback reporting.")
+
+        metrics["fallback_used"] = True
+        metrics["error_type"] = type(error).__name__
 
         report = build_fallback_report(
             summary,
@@ -146,11 +164,17 @@ def generate_report(analytics):
     )
 
     report.update(verified_metrics)
-
     validate_report(report)
 
     print("Report structure validated successfully.")
     print("Numerical report sections generated from SQL metrics.")
+
+    if log_performance:
+        try:
+            save_performance(metrics)
+            print("Performance metrics saved to SQLite.")
+        except sqlite3.Error as error:
+            print(f"Performance logging unavailable: {error}")
 
     return report
 
@@ -165,7 +189,7 @@ def main():
     print("Analytics retrieved successfully.")
 
     print("\nValidating metrics and generating report...")
-    report = generate_report(analytics)
+    report = generate_report(analytics, log_performance=True)
 
     print("\nAI-GENERATED REPORT")
     print("=" * 50)

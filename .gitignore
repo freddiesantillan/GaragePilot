@@ -26,3 +26,6 @@ data/raw/*
 data/processed/*
 data/synthetic/*
 .ipynb_checkpoints/
+# Local AI performance database
+ai/performance.db
+ai/performance.db-*

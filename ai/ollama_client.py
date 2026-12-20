@@ -2,12 +2,16 @@
 
 import json
 import urllib.request
-
+from ai.performance import extract_performance
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL = "qwen3:4b"
 
 
-def ask_ai(prompt: str, schema: dict | None = None) -> str:
+def ask_ai(
+    prompt: str,
+    schema: dict | None = None,
+    metrics: dict | None = None,
+) -> str:
     """Send a prompt to our local AI model."""
 
     payload = {
@@ -47,6 +51,15 @@ def ask_ai(prompt: str, schema: dict | None = None) -> str:
 
     with urllib.request.urlopen(request, timeout=120) as response:
         result = json.load(response)
+
+        performance = extract_performance(result)
+    
+    if metrics is not None:
+        metrics.update(performance)
+        
+    print("\nAI PERFORMANCE METRICS")
+    print("=" * 50)
+    print(json.dumps(performance, indent=4))
 
     return result["message"]["content"]
 
