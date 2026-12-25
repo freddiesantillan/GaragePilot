@@ -1,8 +1,10 @@
 """Deterministic reporting of GaragePilot SQL metrics."""
 
 
-def build_verified_metrics(summary, duplicates):
-
+def build_verified_metrics(
+    summary: dict,
+    duplicates: dict,
+) -> dict:
     total_events = summary["total_events"]
     total_openings = summary["total_openings"]
     automated = summary["automated_openings"]
@@ -40,8 +42,8 @@ def build_verified_metrics(summary, duplicates):
             ),
             f"Manual openings: {manual}.",
             (
-                f"Duplicate arrivals: {duplicate_count} out of "
-                f"{arrivals} ({duplicate_text})."
+                f"Duplicate arrivals: {duplicate_count} out"
+                f" {arrivals} ({duplicate_text})."
             ),
             f"Denied events: {denied}.",
         ],
