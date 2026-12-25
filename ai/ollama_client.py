@@ -11,6 +11,11 @@ def ask_ai(
     prompt: str,
     schema: dict | None = None,
     metrics: dict | None = None,
+    *,
+    model: str | None = None,
+    system_prompt: str | None = None,
+    context_length: int | None = None,
+    temperature: float | None = None,
 ) -> str:
     """Send a prompt to our local AI model."""
 
@@ -41,6 +46,22 @@ def ask_ai(
    
     if schema is not None:
         payload["format"] = schema
+
+    # Update model
+    if model is not None:
+        payload["model"] = model
+
+    # Update system prompt
+    if system_prompt is not None:
+        payload["messages"][0]["content"] = system_prompt
+
+    # Update context length
+    if context_length is not None:
+        payload["options"]["num_ctx"] = context_length
+
+    # Update temperature
+    if temperature is not None:
+        payload["options"]["temperature"] = temperature
 
     request = urllib.request.Request(
         OLLAMA_URL,
