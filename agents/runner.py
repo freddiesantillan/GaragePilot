@@ -5,6 +5,7 @@ from agents.developer import DeveloperAgent
 from agents.memory import AgentMemory
 from agents.task import Task, TaskResult
 from agents.workspace import Workspace
+from agents.retrieval import MemoryRetriever
 
 
 class AgentRunner:
@@ -20,7 +21,10 @@ class AgentRunner:
 
 if __name__ == "__main__":
     memory = AgentMemory()
-    agent = DeveloperAgent(Workspace("."))
+    agent = DeveloperAgent(
+    Workspace("."),
+    retriever=MemoryRetriever(memory),
+)
     runner = AgentRunner(agent, memory)
 
     task = Task(
@@ -47,3 +51,4 @@ if __name__ == "__main__":
 
     print("\nSaved to persistent memory.")
     print("Database:", memory.db_path)
+from agents.retrieval import MemoryRetriever
