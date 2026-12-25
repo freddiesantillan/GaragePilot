@@ -116,7 +116,7 @@ class VectorStore:
 
         return True
 
-    def search(self, query, limit=5):
+    def search(self, query, limit=5, *, repository_only=False):
 
         if not 1 <= limit <= 20:
             raise ValueError(
@@ -134,7 +134,11 @@ class VectorStore:
                        content, embedding
                 FROM documents
                 WHERE model = ?
-            """, (self.client.MODEL,)).fetchall()
+AND (? = 0 OR document_id LIKE 'repo:%')
+""", (
+    self.client.MODEL,
+    int(repository_only),
+)).fetchall()
 
         results = []
 
@@ -175,3 +179,52 @@ class VectorStore:
                 """, (document_id,))
 
                 return cursor.rowcount > 0
+
+    def source_documents(self, source):
+        """List indexed document IDs for a source."""
+
+        with closing(self.connect()) as connection:
+
+            rows = connection.execute("""
+                SELECT document_id
+                FROM documents
+                WHERE source = ?
+                ORDER BY document_id
+            """, (source,)).fetchall()
+
+        return [
+            row["document_id"]
+            for row in rows
+        ]
+
+    def prune_source(self, source, active_ids):
+        """Remove obsolete repository chunks."""
+
+        active_ids = set(active_ids)
+
+        with closing(self.connect()) as connection:
+            with connection:
+
+                rows = connection.execute("""
+                    SELECT document_id
+                    FROM documents
+                    WHERE source = ?
+                """, (source,)).fetchall()
+
+                obsolete = [
+                    row["document_id"]
+                    for row in rows
+                    if row["document_id"].startswith("repo:")
+                    and row["document_id"] not in active_ids
+                ]
+
+                connection.executemany("""
+                    DELETE FROM documents
+                    WHERE document_id = ?
+                    AND source = ?
+                """, [
+                    (document_id, source)
+                    for document_id in obsolete
+                ])
+
+        return len(obsolete)

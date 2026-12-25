@@ -1,9 +1,11 @@
 
-"""Automated tests for GaragePilot agent permissions."""
+"""Automated tests for GaragePilot agent permissions and validation."""
 
 import pytest
 
 from agents.workspace import Workspace
+from agents.developer import DeveloperAgent
+from agents.task import Task
 
 
 @pytest.fixture
@@ -82,15 +84,20 @@ def test_invalid_workspace(tmp_path):
     with pytest.raises(ValueError):
         Workspace(tmp_path / "nonexistent")
 
-from agents.developer import DeveloperAgent
-from agents.task import Task
-
 
 def test_developer_success(workspace, monkeypatch):
     def fake_ai(prompt, **kwargs):
         assert "print('Hello')" in prompt
         assert kwargs["model"] == "qwen3:8b"
-        kwargs["metrics"]["output_tokens"] = 10
+        assert kwargs["max_output_tokens"] == 1024
+
+        kwargs["metrics"].update({
+            "output_tokens": 10,
+            "generation_done": True,
+            "stop_reason": "stop",
+            "output_limit_reached": False,
+        })
+
         return "Analysis completed."
 
     monkeypatch.setattr("agents.developer.ask_ai", fake_ai)
@@ -108,6 +115,9 @@ def test_developer_success(workspace, monkeypatch):
     assert result.agent_id == "GP-DEV-01"
     assert result.output == "Analysis completed."
     assert result.performance["output_tokens"] == 10
+    assert result.performance["response_valid"] is True
+    assert result.performance["validation_errors"] == []
+    assert result.performance["verification_status"] == "unverified"
 
 
 def test_developer_empty_instruction(workspace):
@@ -158,3 +168,87 @@ def test_unique_task_ids():
     second = Task(instruction="Second assignment")
 
     assert first.task_id != second.task_id
+
+
+def test_developer_rejects_truncated_response(
+    workspace, monkeypatch
+):
+    def fake_ai(prompt, **kwargs):
+        kwargs["metrics"].update({
+            "generation_done": True,
+            "stop_reason": "length",
+            "output_limit_reached": True,
+        })
+
+        return "This response was interrupted"
+
+    monkeypatch.setattr("agents.developer.ask_ai", fake_ai)
+
+    agent = DeveloperAgent(workspace)
+    result = agent.run(Task(instruction="Analyze project."))
+
+    assert result.status == "failed"
+    assert result.performance["response_valid"] is False
+    assert result.performance["verification_status"] == "unverified"
+    assert "Output token limit was reached." in result.error
+    assert result.output == "This response was interrupted"
+
+
+def test_developer_rejects_empty_response(
+    workspace, monkeypatch
+):
+    def fake_ai(prompt, **kwargs):
+        kwargs["metrics"].update({
+            "generation_done": True,
+            "stop_reason": "stop",
+            "output_limit_reached": False,
+        })
+
+        return ""
+
+    monkeypatch.setattr("agents.developer.ask_ai", fake_ai)
+
+    agent = DeveloperAgent(workspace)
+    result = agent.run(Task(instruction="Analyze project."))
+
+    assert result.status == "failed"
+    assert result.performance["response_valid"] is False
+    assert "Response is empty or invalid." in result.error
+
+
+def test_developer_rejects_missing_metadata(
+    workspace, monkeypatch
+):
+    def fake_ai(prompt, **kwargs):
+        return "Analysis completed."
+
+    monkeypatch.setattr("agents.developer.ask_ai", fake_ai)
+
+    agent = DeveloperAgent(workspace)
+    result = agent.run(Task(instruction="Analyze project."))
+
+    assert result.status == "failed"
+    assert result.performance["response_valid"] is False
+    assert "Generation did not finish." in result.error
+
+
+def test_developer_rejects_unfinished_code(
+    workspace, monkeypatch
+):
+    def fake_ai(prompt, **kwargs):
+        kwargs["metrics"].update({
+            "generation_done": True,
+            "stop_reason": "stop",
+            "output_limit_reached": False,
+        })
+
+        return "Example:\n```python\nprint('Hello')"
+
+    monkeypatch.setattr("agents.developer.ask_ai", fake_ai)
+
+    agent = DeveloperAgent(workspace)
+    result = agent.run(Task(instruction="Analyze project."))
+
+    assert result.status == "failed"
+    assert result.performance["response_valid"] is False
+    assert "Response contains an unfinished code block." in result.error

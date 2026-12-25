@@ -14,8 +14,11 @@ class Task:
         default_factory=lambda: str(uuid4())
     )
     created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+        default_factory=lambda: datetime.now(
+            timezone.utc
+        ).isoformat()
     )
+    verification_target: str | None = None
 
 
 @dataclass
@@ -27,5 +30,7 @@ class TaskResult:
     performance: dict = field(default_factory=dict)
     error: str | None = None
     completed_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+        default_factory=lambda: datetime.now(
+            timezone.utc
+        ).isoformat()
     )
