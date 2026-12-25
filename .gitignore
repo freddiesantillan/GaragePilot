@@ -31,3 +31,6 @@ ai/performance.db
 ai/performance.db-*
 # Local agent memory
 /agents/memory.db*
+
+# Local semantic knowledge index
+/agents/vectors.db*
