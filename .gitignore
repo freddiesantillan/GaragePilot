@@ -29,3 +29,5 @@ data/synthetic/*
 # Local AI performance database
 ai/performance.db
 ai/performance.db-*
+# Local agent memory
+/agents/memory.db*
